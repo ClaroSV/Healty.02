@@ -564,3 +564,17 @@ code { background: var(--card); padding: 1px 6px; border-radius: 6px; font-size:
   .card { border-color: #d5dae0; break-inside: avoid; }
   .chip { border: 1px solid #ccc; }
 }
+
+.raw-text { font-size: 13px; color: var(--muted); }
+.raw-text summary { cursor: pointer; font-weight: 600; }
+.raw-text pre {
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0 0;
+  font-family: ui-monospace, Consolas, monospace;
+}

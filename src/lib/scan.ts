@@ -4,6 +4,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { ensureSession, supabase } from './supabase'
 import { saveRecord } from './store'
+import { parsePrescription, recognizeText } from './ocr'
 import { todayISO, toDate } from './dates'
 import type { MedicalDocument, NewRecord, PrescriptionReading } from './types'
 
@@ -59,8 +60,24 @@ export async function prepareFile(file: File): Promise<PreparedFile> {
   return { base64: forReading.split(',')[1], mediaType: 'image/jpeg', preview, name: file.name }
 }
 
+/**
+ * Lector que se usa: 'ocr' (gratis, en el navegador) por defecto, o 'claude'
+ * si se configura VITE_READER=claude y la Edge Function está desplegada.
+ */
+export const READER: 'ocr' | 'claude' = import.meta.env.VITE_READER === 'claude' && supabase ? 'claude' : 'ocr'
+
+/** Lee el documento con el lector configurado. */
+export async function readDocument(file: PreparedFile, onProgress?: (p: number) => void): Promise<PrescriptionReading> {
+  if (READER === 'claude') return readWithClaude(file)
+  if (!file.preview) throw new Error('El lector gratuito solo lee fotos. Para un PDF, llena los datos a mano.')
+  // Para OCR se usa la imagen grande (1600 px), no la vista previa.
+  const text = await recognizeText(`data:image/jpeg;base64,${file.base64}`, onProgress)
+  if (text.trim().length < 5) throw new Error('No se detectó texto. Toma la foto más cerca, con buena luz y sin sombras.')
+  return parsePrescription(text)
+}
+
 /** Manda el archivo a la Edge Function y devuelve lo que leyó Claude. */
-export async function readDocument(file: PreparedFile): Promise<PrescriptionReading> {
+async function readWithClaude(file: PreparedFile): Promise<PrescriptionReading> {
   if (!supabase) throw new Error('La lectura automática necesita Supabase configurado.')
   await ensureSession()
   const { data, error } = await supabase.functions.invoke<PrescriptionReading>('read-prescription', {

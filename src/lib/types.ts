@@ -227,6 +227,8 @@ export interface PrescriptionReading {
   medications: ReadMedication[]
   notes: string | null
   summary: string
+  /** Texto completo detectado por el OCR (solo en el lector gratuito). */
+  raw_text?: string
 }
 
 /** Tablas que guardan registros de un perfil. */

@@ -1,5 +1,6 @@
-// Recetas y documentos: se toma una foto, Claude la lee, el usuario revisa y
-// al guardar se crean los medicamentos y el diagnóstico en el historial.
+// Recetas y documentos: se toma una foto, el lector saca los datos (OCR gratis
+// en el navegador, o Claude si está configurado), el usuario revisa y al
+// guardar se crean los medicamentos y el diagnóstico en el historial.
 
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -9,14 +10,13 @@ import { NeedProfile } from '../components/NeedProfile'
 import { Choices, DeleteButton, Empty, Field, Sheet } from '../components/ui'
 import { useProfileCtx } from '../lib/profile-context'
 import { deleteRecord, useRecords } from '../lib/store'
-import { supabaseReady } from '../lib/supabase'
-import { prepareFile, readDocument, reviewFromReading, saveReviewed, type PreparedFile, type ReviewData } from '../lib/scan'
+import { READER, prepareFile, readDocument, reviewFromReading, saveReviewed, type PreparedFile, type ReviewData } from '../lib/scan'
 import { doseTimes, formatDate, formatTime } from '../lib/dates'
 import { DOCUMENT_KIND_LABEL, type DocumentKind, type MedicalDocument, type PrescriptionReading, type Profile } from '../lib/types'
 
 type Step =
   | { name: 'idle' }
-  | { name: 'reading'; file: PreparedFile }
+  | { name: 'reading'; file: PreparedFile; progress: number }
   | { name: 'review'; file: PreparedFile | null; reading: PrescriptionReading | null; review: ReviewData; error?: string }
 
 export function DocumentsPage() {
@@ -36,13 +36,13 @@ export function DocumentsPage() {
     setDone(null)
     try {
       const file = await prepareFile(f)
-      if (!supabaseReady) {
-        // Sin servidor: se guarda el documento y los datos se llenan a mano.
-        setStep({ name: 'review', file, reading: null, review: reviewFromReading(null, active.id), error: 'La lectura automática aún no está conectada: llena los datos a mano.' })
+      if (READER === 'ocr' && !file.preview) {
+        // El lector gratuito no lee PDF: se guarda el documento y se llena a mano.
+        setStep({ name: 'review', file, reading: null, review: reviewFromReading(null, active.id), error: 'El lector gratuito solo lee fotos. Llena los datos de este PDF a mano.' })
         return
       }
-      setStep({ name: 'reading', file })
-      const reading = await readDocument(file)
+      setStep({ name: 'reading', file, progress: 0 })
+      const reading = await readDocument(file, (progress) => setStep({ name: 'reading', file, progress }))
       setStep({ name: 'review', file, reading, review: reviewFromReading(reading, active.id) })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo leer el documento.')
@@ -85,8 +85,12 @@ export function DocumentsPage() {
         <div className="scan-box busy">
           {step.file.preview && <img src={step.file.preview} alt="" className="scan-preview" />}
           <div className="spinner" />
-          <h3>Leyendo el documento…</h3>
-          <p className="muted">Claude está buscando médico, diagnóstico y medicamentos. Tarda unos segundos.</p>
+          <h3>Leyendo el documento… {step.progress > 0 && `${Math.round(step.progress * 100)}%`}</h3>
+          <p className="muted">
+            {READER === 'claude'
+              ? 'Claude está buscando médico, diagnóstico y medicamentos. Tarda unos segundos.'
+              : 'Buscando médico, diagnóstico y medicamentos. La primera vez descarga el lector (unos segundos).'}
+          </p>
         </div>
       ) : (
         <button className="scan-box" onClick={() => inputRef.current?.click()}>
@@ -98,15 +102,10 @@ export function DocumentsPage() {
         </button>
       )}
 
-      {!supabaseReady && (
-        <div className="notice" style={{ marginTop: 14 }}>
-          <Icon name="alert" />
-          <div>
-            La lectura con IA se activa al conectar Supabase (Edge Function <code>read-prescription</code>). Mientras
-            tanto puedes guardar la foto y llenar los datos a mano.
-          </div>
-        </div>
-      )}
+      <p className="faint" style={{ marginTop: 10 }}>
+        <Icon name="sparkle" size={12} /> Consejo: lee mejor el texto impreso (cajas de medicina, recetas a computadora).
+        Toma la foto de frente, con buena luz. Siempre podrás corregir los datos antes de guardar.
+      </p>
       {error && (
         <div className="notice coral" style={{ marginTop: 14 }}>
           <Icon name="alert" />
@@ -142,7 +141,7 @@ export function DocumentsPage() {
                       <span className="chip">{DOCUMENT_KIND_LABEL[d.kind]}</span>
                       {d.extracted && (
                         <span className="chip teal">
-                          <Icon name="sparkle" size={12} /> Leído con IA
+                          <Icon name="sparkle" size={12} /> Lectura automática
                         </span>
                       )}
                     </div>
@@ -223,6 +222,12 @@ function ReviewSheet({
             <Icon name="sparkle" />
             <div>{step.reading.summary} Revisa cada dato antes de guardar: la lectura puede equivocarse con letra a mano.</div>
           </div>
+        )}
+        {step.reading?.raw_text && (
+          <details className="raw-text">
+            <summary>Ver el texto detectado</summary>
+            <pre>{step.reading.raw_text}</pre>
+          </details>
         )}
         {step.file?.preview && <img src={step.file.preview} alt="Documento" className="review-image" />}
 
