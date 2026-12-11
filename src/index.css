@@ -123,8 +123,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .section-title span { color: var(--muted); font-weight: 500; font-size: 14px; }
 
 .grid { display: grid; gap: 14px; }
-.grid-2 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-.grid-3 { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 
 /* -------------------------------------------------------- capsule nav */
 

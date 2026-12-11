@@ -13,6 +13,8 @@ que importa en una emergencia (alergias, padecimientos, tipo de sangre y contact
 | **Medicinas** | Medicamento, dosis y veces al día. Healty calcula la hora de cada toma y marca la siguiente. |
 | **Vacunas** | Cartilla de vacunación de los menores de 18 años: dosis aplicadas, próximas dosis y dosis atrasadas. |
 | **Citas** | Línea de tiempo de citas de la familia, avisos del navegador (1 día y 1 hora antes) y enlace a Google Calendar. |
+| **Recetas** | Foto de una receta o caja de medicamento → Claude la lee → revisas → se guardan solos el documento, cada medicamento y el diagnóstico en el historial del paciente. |
+| **Ficha médica** | Se arma sola con todo lo registrado del paciente (datos, alergias, padecimientos, tratamiento, vacunas, recetas, citas). Se puede imprimir o guardar como PDF. |
 
 Una cuenta tiene **varios perfiles**: "Yo" y cada familiar (hijos, padres, pareja...). Arriba de cada sección
 se elige de quién son los datos.
@@ -26,6 +28,32 @@ En la portada está el botón **"Ver con datos de ejemplo"** para probar la app 
 - Supabase (base de datos y autenticación). Por ahora los datos se guardan en el navegador
   (`src/lib/store.ts`) con los mismos nombres de tabla que tendrá Supabase.
 - Despliegue en Vercel (`vercel.json` redirige todas las rutas a la app).
+
+## Lector de recetas (Supabase Edge Function + Claude)
+
+```
+Celular (foto) ──► app web ──► Edge Function read-prescription ──► Claude (visión)
+                    ▲                                                   │
+                    └──── JSON: médico, fecha, diagnóstico, medicamentos ┘
+```
+
+- La app reduce la foto a 1600 px y la manda a `supabase/functions/read-prescription`.
+- La función llama a Claude (`claude-opus-5-5`) con *structured outputs*: la respuesta siempre trae
+  el mismo JSON (médico, especialidad, fecha, diagnóstico y medicamentos con dosis, veces al día y días).
+- La clave de Anthropic vive solo en Supabase como secreto, nunca en el navegador.
+- Antes de guardar, el usuario revisa y corrige cada dato (la letra a mano puede leerse mal).
+
+Configuración:
+
+```bash
+# 1. Base de datos: pega supabase/schema.sql en Supabase → SQL Editor → Run
+# 2. Función y su secreto
+npx supabase login
+npx supabase link --project-ref TU-PROYECTO
+npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+npx supabase functions deploy read-prescription
+# 3. Variables de la app web: copia .env.example como .env (y en Vercel)
+```
 
 ## Correr en tu computadora
 
