@@ -10,13 +10,14 @@ interface ProfileCtx {
   active: Profile | null
   setActiveId: (id: string) => void
   loading: boolean
+  error: string | null
 }
 
 const Ctx = createContext<ProfileCtx | null>(null)
 const KEY = 'healty:active-profile'
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
-  const { data: profiles, loading } = useProfiles()
+  const { data: profiles, loading, error } = useProfiles()
   const [activeId, setActiveId] = useState<string | null>(() => localStorage.getItem(KEY))
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     [profiles, activeId],
   )
 
-  return <Ctx.Provider value={{ profiles, active, setActiveId, loading }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ profiles, active, setActiveId, loading, error }}>{children}</Ctx.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

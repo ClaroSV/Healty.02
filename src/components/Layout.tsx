@@ -20,6 +20,7 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 
 export function Layout() {
   useAppointmentReminders()
+  const { error } = useProfileCtx()
   return (
     <div className="app">
       <header className="topbar">
@@ -30,6 +31,13 @@ export function Layout() {
           Healty<small>.</small>
         </NavLink>
       </header>
+
+      {error && (
+        <div className="notice coral" style={{ marginBottom: 20 }}>
+          <Icon name="alert" />
+          <div>{error}</div>
+        </div>
+      )}
 
       <Outlet />
 

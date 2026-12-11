@@ -2,7 +2,7 @@
 // read-prescription y convierte lo leído en registros del paciente.
 
 import { FunctionsHttpError } from '@supabase/supabase-js'
-import { supabase } from './supabase'
+import { ensureSession, supabase } from './supabase'
 import { saveRecord } from './store'
 import { todayISO, toDate } from './dates'
 import type { MedicalDocument, NewRecord, PrescriptionReading } from './types'
@@ -62,6 +62,7 @@ export async function prepareFile(file: File): Promise<PreparedFile> {
 /** Manda el archivo a la Edge Function y devuelve lo que leyó Claude. */
 export async function readDocument(file: PreparedFile): Promise<PrescriptionReading> {
   if (!supabase) throw new Error('La lectura automática necesita Supabase configurado.')
+  await ensureSession()
   const { data, error } = await supabase.functions.invoke<PrescriptionReading>('read-prescription', {
     body: { file: file.base64, media_type: file.mediaType },
   })
