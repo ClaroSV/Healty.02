@@ -15,6 +15,8 @@ const FEATURES: { icon: IconName; tone: string; title: string; text: string; to:
   { icon: 'pill', tone: 'violet', title: 'Medicamentos', text: 'Dosis, frecuencia y las horas exactas de cada toma del día.', to: '/medicamentos' },
   { icon: 'syringe', tone: '', title: 'Vacunas de los niños', text: 'La cartilla de vacunación de tus hijos con avisos de dosis atrasadas.', to: '/vacunas' },
   { icon: 'calendar', tone: 'amber', title: 'Citas médicas', text: 'Recordatorios un día y una hora antes, y enlace a tu calendario.', to: '/citas' },
+  { icon: 'scan', tone: '', title: 'Lector de recetas', text: 'Toma foto a una receta y Healty guarda sola cada medicina, el médico y el diagnóstico.', to: '/recetas' },
+  { icon: 'file', tone: 'violet', title: 'Ficha médica', text: 'Se arma sola con todo lo registrado. Muéstrala en consulta o imprímela.', to: '/ficha' },
   { icon: 'heart', tone: 'coral', title: 'Información médica', text: 'Alergias, padecimientos, tipo de sangre y contactos de emergencia.', to: '/perfil' },
 ]
 

@@ -15,6 +15,7 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: '/medicamentos', label: 'Medicinas', icon: 'pill' },
   { to: '/vacunas', label: 'Vacunas', icon: 'syringe' },
   { to: '/citas', label: 'Citas', icon: 'calendar' },
+  { to: '/recetas', label: 'Recetas', icon: 'scan' },
 ]
 
 export function Layout() {

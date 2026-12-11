@@ -9,6 +9,8 @@ import { HealthPage } from './pages/Health'
 import { MedicationsPage } from './pages/Medications'
 import { VaccinesPage } from './pages/Vaccines'
 import { AppointmentsPage } from './pages/Appointments'
+import { DocumentsPage } from './pages/Documents'
+import { RecordPage } from './pages/Record'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -21,6 +23,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="medicamentos" element={<MedicationsPage />} />
             <Route path="vacunas" element={<VaccinesPage />} />
             <Route path="citas" element={<AppointmentsPage />} />
+            <Route path="recetas" element={<DocumentsPage />} />
+            <Route path="ficha" element={<RecordPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

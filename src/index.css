@@ -482,3 +482,85 @@ input, select, textarea { font: inherit; color: inherit; }
 .divider { height: 1px; background: var(--line); margin: 14px 0; }
 
 .footer { margin-top: 48px; text-align: center; color: var(--faint); font-size: 13px; }
+
+/* ------------------------------------------------------ recetas (scan) */
+
+.scan-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 34px 20px;
+  border: 1.5px dashed #3a4a5e;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(38, 127, 120, 0.14), var(--surface) 60%);
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s;
+}
+.scan-box:hover { border-color: var(--turquoise); }
+.scan-box .icon-bubble { width: 60px; height: 60px; border-radius: 20px; margin-bottom: 6px; }
+.scan-box h3 { font-size: 18px; }
+.scan-box p { font-size: 14px; }
+.scan-box.busy { border-style: solid; }
+.scan-preview { max-height: 160px; border-radius: 14px; opacity: 0.6; margin-bottom: 8px; }
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--turquoise-soft);
+  border-top-color: var(--turquoise);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.doc-thumb {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--card);
+}
+.review-image {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.review-med { background: var(--bg); }
+.review-med.off { opacity: 0.55; }
+code { background: var(--card); padding: 1px 6px; border-radius: 6px; font-size: 0.9em; }
+
+/* ------------------------------------------------------ ficha médica */
+
+.sheet-doc { display: flex; flex-direction: column; gap: 18px; }
+.ficha-block h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--turquoise);
+  margin-bottom: 10px;
+}
+.ficha-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ficha-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.ficha-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ficha-table tr:last-child td { border-bottom: none; }
+.ficha-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.ficha-kv div span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+.ficha-kv div b { font-size: 16px; }
+
+@media print {
+  :root { --bg: #fff; --surface: #fff; --card: #f1f3f5; --line: #d5dae0; --text: #111; --muted: #555; --faint: #666; --turquoise: #1b6b65; }
+  body { background: #fff !important; color: #111; }
+  .nav, .topbar, .footer, .no-print, .profile-switch { display: none !important; }
+  .app { padding: 0; max-width: none; }
+  .card { border-color: #d5dae0; break-inside: avoid; }
+  .chip { border: 1px solid #ccc; }
+}

@@ -1,6 +1,7 @@
 // "Mi salud": datos generales del perfil, alergias y condiciones, y contactos de emergencia.
 
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { ProfileSwitcher } from '../components/Layout'
 import { Icon } from '../components/Icon'
 import { NeedProfile } from '../components/NeedProfile'
@@ -54,6 +55,9 @@ export function HealthPage() {
           <h1>{active.relationship === 'self' ? 'Mi salud' : `Salud de ${active.full_name.split(' ')[0]}`}</h1>
           <p>Lo que un médico o un paramédico necesita saber: alergias, padecimientos y a quién llamar.</p>
         </div>
+        <Link to="/ficha" className="btn ghost">
+          <Icon name="file" size={18} /> Ver ficha médica
+        </Link>
       </div>
 
       {/* Ficha general */}
