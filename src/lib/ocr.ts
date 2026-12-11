@@ -77,6 +77,16 @@ function durationDays(text: string): number | null {
   return null
 }
 
+/**
+ * ¿La línea empieza un medicamento nuevo? Tiene que traer un nombre antes de la
+ * dosis ("Ibuprofeno 100 mg"); "5 ml cada 8 horas" es solo la indicación.
+ */
+function startsNewMedication(line: string): boolean {
+  const m = line.match(STRENGTH_RE)
+  if (!m) return false
+  return clean(line.slice(0, m.index)).replace(/[^a-záéíóúñ]/gi, '').length >= 3
+}
+
 function findMedications(lines: string[]): ReadMedication[] {
   const meds: ReadMedication[] = []
   for (let i = 0; i < lines.length; i++) {
@@ -89,7 +99,7 @@ function findMedications(lines: string[]): ReadMedication[] {
 
     // La frecuencia y la duración suelen venir en la misma línea o en la siguiente.
     const next = lines[i + 1] ?? ''
-    const nextIsDetail = !STRENGTH_RE.test(next) && (timesPerDay(next) !== null || durationDays(next) !== null || INSTRUCTION_RE.test(next))
+    const nextIsDetail = !startsNewMedication(next) && (timesPerDay(next) !== null || durationDays(next) !== null || INSTRUCTION_RE.test(next))
     const context = nextIsDetail ? `${line} ${next}` : line
 
     const name = clean(dose ? line.slice(0, dose.index) : line.slice(0, form!.index! + form![0].length))
