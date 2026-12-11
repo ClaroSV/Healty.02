@@ -84,6 +84,8 @@ export interface Medication {
   start_date: string // YYYY-MM-DD
   end_date: string | null // null = tratamiento continuo
   notes: string | null
+  /** Receta de la que salió (si se registró leyendo un documento). */
+  source_document_id?: string | null
   created_at: string
 }
 
@@ -110,6 +112,56 @@ export interface Appointment {
   created_at: string
 }
 
+export type DocumentKind = 'prescription' | 'medication_box' | 'lab_result' | 'other'
+
+export const DOCUMENT_KIND_LABEL: Record<DocumentKind, string> = {
+  prescription: 'Receta médica',
+  medication_box: 'Caja o etiqueta de medicamento',
+  lab_result: 'Resultado de laboratorio',
+  other: 'Otro documento',
+}
+
+/** Receta o documento médico guardado en el historial del paciente. */
+export interface MedicalDocument {
+  id: string
+  profile_id: string
+  kind: DocumentKind
+  title: string
+  doctor: string | null
+  specialty: string | null
+  issued_date: string | null // YYYY-MM-DD
+  diagnosis: string | null
+  summary: string | null
+  notes: string | null
+  /** Imagen reducida (data URL) para verla en el historial. */
+  image: string | null
+  /** Lo que devolvió la lectura automática, tal cual. */
+  extracted: PrescriptionReading | null
+  created_at: string
+}
+
+/** Medicamento leído de una receta o una caja. */
+export interface ReadMedication {
+  name: string
+  dose: string | null
+  times_per_day: number | null
+  duration_days: number | null
+  instructions: string | null
+}
+
+/** Resultado de leer un documento con IA (Edge Function read-prescription). */
+export interface PrescriptionReading {
+  document_type: DocumentKind
+  patient_name: string | null
+  doctor: string | null
+  specialty: string | null
+  issued_date: string | null
+  diagnosis: string | null
+  medications: ReadMedication[]
+  notes: string | null
+  summary: string
+}
+
 /** Tablas que guardan registros de un perfil. */
 export interface RecordTables {
   conditions: Condition
@@ -117,6 +169,7 @@ export interface RecordTables {
   medications: Medication
   vaccinations: Vaccination
   appointments: Appointment
+  documents: MedicalDocument
 }
 
 export type RecordTable = keyof RecordTables

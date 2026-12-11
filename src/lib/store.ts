@@ -18,7 +18,11 @@ function read<T>(key: string): T[] {
 }
 
 function write<T>(key: string, rows: T[]) {
-  localStorage.setItem(PREFIX + key, JSON.stringify(rows))
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(rows))
+  } catch {
+    throw new Error('El navegador se quedó sin espacio para guardar. Elimina algunos documentos con foto.')
+  }
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: key }))
 }
 
@@ -47,7 +51,7 @@ export async function saveProfile(data: NewRecord<Profile>, id?: string): Promis
 
 export async function deleteProfile(id: string): Promise<void> {
   write('profiles', read<Profile>('profiles').filter((p) => p.id !== id))
-  const tables: RecordTable[] = ['conditions', 'emergency_contacts', 'medications', 'vaccinations', 'appointments']
+  const tables: RecordTable[] = ['conditions', 'emergency_contacts', 'medications', 'vaccinations', 'appointments', 'documents']
   for (const t of tables) {
     write(t, read<{ profile_id: string }>(t).filter((r) => r.profile_id !== id))
   }
