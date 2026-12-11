@@ -1,0 +1,417 @@
+/* =====================================================================
+   Healty · tarjeta de emergencia
+   1) Panel dentro de la app (tema oscuro, usa las variables de index.css)
+   2) Página pública /emergencia/:id (tema claro de alto contraste: se lee
+      en la calle, a pleno sol y con prisa)
+   ===================================================================== */
+
+/* ------------------------------------------------------ 1. panel en app */
+
+.sos-panel {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(244, 124, 124, 0.28);
+  background:
+    radial-gradient(420px 200px at 100% 0%, rgba(244, 124, 124, 0.16), transparent 70%),
+    var(--surface);
+}
+.sos-panel-icon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.sos-panel.on .sos-panel-icon { background: var(--coral); color: #fff; box-shadow: 0 8px 24px rgba(244, 124, 124, 0.35); }
+
+.sos-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.sos-dot.on { background: var(--turquoise); box-shadow: 0 0 0 3px rgba(85, 229, 220, 0.25); animation: sos-blink 2s infinite; }
+@keyframes sos-blink { 50% { box-shadow: 0 0 0 6px rgba(85, 229, 220, 0); } }
+
+.sos-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.sos-summary-item {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--muted);
+}
+.sos-summary-item svg { margin-top: 2px; flex: none; }
+.sos-summary-item span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.sos-summary-item b { display: block; color: var(--text); font-size: 14px; margin-top: 2px; }
+.sos-summary-item.warn { background: var(--coral-soft); color: var(--coral); }
+.sos-summary-item.warn b { color: var(--coral); }
+@media (max-width: 640px) { .sos-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.sos-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+@media (max-width: 520px) {
+  .sos-actions .btn { flex: 1 1 calc(50% - 4px); }
+  .sos-actions .btn:first-child { flex-basis: 100%; }
+}
+
+.sos-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 100px;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: var(--shadow);
+  animation: sos-rise 0.25s ease-out;
+  overflow-wrap: anywhere;
+}
+@keyframes sos-rise { from { opacity: 0; transform: translate(-50%, 10px); } }
+
+/* Formulario */
+.sos-enable {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.sos-enable.on { background: var(--turquoise-soft); border-color: rgba(85, 229, 220, 0.3); }
+.sos-enable b { display: block; font-size: 15px; }
+.sos-enable span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.sos-form-group { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.sos-form-group h3 { font-size: 15px; }
+
+.sos-opt { display: flex; align-items: flex-end; gap: 12px; }
+.sos-opt .field { flex: 1; min-width: 0; }
+.sos-opt .sos-switch { margin-bottom: 9px; }
+
+.sos-also {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+.sos-also > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.sos-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.sos-switch.on { color: var(--text); }
+.sos-switch .track {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 0.2s;
+}
+.sos-switch .thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.2s, background 0.2s;
+}
+.sos-switch.on .track { background: var(--turquoise); }
+.sos-switch.on .thumb { transform: translateX(16px); background: var(--bg); }
+.sos-switch:focus-visible .track { outline: 2px solid var(--turquoise); outline-offset: 2px; }
+
+/* Simulación del toque NFC */
+.nfc-tap {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(8, 13, 29, 0.92);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  animation: sos-fade 0.2s ease-out;
+}
+.nfc-tap strong { font-size: 20px; margin-top: 18px; }
+.nfc-tap span { color: var(--muted); font-size: 14px; }
+.nfc-tap-art { position: relative; width: 150px; height: 150px; display: grid; place-items: center; }
+.nfc-tap-tag {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(244, 124, 124, 0.45);
+  animation: sos-pop 1.6s ease-in-out;
+}
+.nfc-tap .ring {
+  position: absolute;
+  inset: 39px;
+  border-radius: 50%;
+  border: 2px solid var(--coral);
+  opacity: 0;
+  animation: sos-ring 1.6s ease-out infinite;
+}
+.nfc-tap .ring.r2 { animation-delay: 0.4s; }
+.nfc-tap .ring.r3 { animation-delay: 0.8s; }
+@keyframes sos-ring { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes sos-pop { 0%, 100% { transform: scale(1); } 55% { transform: scale(1); } 70% { transform: scale(1.12); } }
+@keyframes sos-fade { from { opacity: 0; } }
+
+/* ------------------------------------------------ 2. página pública */
+
+.sos {
+  --sos-red: #c62828;
+  --sos-red-soft: #fdecec;
+  --sos-ink: #14161a;
+  --sos-muted: #5b6270;
+  --sos-line: #e3e6eb;
+  min-height: 100vh;
+  background: #f3f4f7;
+  color: var(--sos-ink);
+  color-scheme: light;
+  font-size: 16px;
+}
+.sos a { color: inherit; }
+
+.sos-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  background: #14161a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sos-preview span { display: inline-flex; align-items: center; gap: 8px; }
+.sos-preview a { color: #7ff3ea; }
+
+.sos-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px max(18px, calc((100% - 680px) / 2));
+  background: var(--sos-red);
+  color: #fff;
+}
+.sos-head strong { display: block; font-size: 18px; letter-spacing: -0.01em; text-transform: uppercase; }
+.sos-head span { display: block; font-size: 13px; opacity: 0.85; margin-top: 2px; }
+.sos-cross {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--sos-red);
+}
+
+.sos-body {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 16px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sos-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--sos-line);
+}
+.sos-id h1 { font-size: clamp(24px, 6vw, 32px); letter-spacing: -0.025em; line-height: 1.1; }
+.sos-id p { color: var(--sos-muted); margin-top: 6px; }
+.sos-blood {
+  flex: none;
+  min-width: 86px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--sos-red);
+  color: #fff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sos-blood b { font-size: 30px; line-height: 1.05; letter-spacing: -0.02em; }
+.sos-blood span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; }
+
+.sos-alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--sos-red);
+  color: #fff;
+}
+.sos-alert svg { flex: none; }
+.sos-alert strong { display: block; font-size: 19px; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.25; }
+.sos-alert p { margin-top: 6px; line-height: 1.45; }
+
+.sos-instructions {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fff8e1;
+  border: 1px solid #f3d27a;
+}
+.sos-instructions h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #8a5a00; }
+.sos-instructions p { margin-top: 8px; font-size: 17px; line-height: 1.5; font-weight: 600; white-space: pre-line; }
+
+.sos-block {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--sos-line);
+}
+.sos-block h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sos-muted);
+  margin-bottom: 10px;
+}
+.sos-block.red { border-color: #f5c2c2; }
+.sos-block.red h2 { color: var(--sos-red); }
+
+.sos-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sos-list li { padding: 10px 0; border-top: 1px solid var(--sos-line); }
+.sos-list li:first-child { border-top: none; padding-top: 2px; }
+.sos-list li:last-child { padding-bottom: 0; }
+.sos-list b { display: block; font-size: 17px; }
+.sos-list span { display: block; color: var(--sos-muted); font-size: 14px; margin-top: 3px; line-height: 1.4; }
+.sos-list li.critical b::after {
+  content: 'Importante';
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sos-red-soft);
+  color: var(--sos-red);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: 2px;
+}
+.sos-block.red .sos-list b { color: var(--sos-red); }
+
+.sos-none { color: var(--sos-muted); }
+.sos-strong { font-size: 17px; font-weight: 700; }
+.sos-sub { color: var(--sos-muted); margin-top: 6px; line-height: 1.45; }
+
+.sos-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin: 0; }
+.sos-kv dt { color: var(--sos-muted); font-size: 12px; }
+.sos-kv dd { margin: 3px 0 0; font-weight: 700; font-size: 16px; }
+
+.sos-contacts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sos-contacts li { display: flex; align-items: center; gap: 12px; }
+.sos-contacts b { display: block; font-size: 17px; }
+.sos-contacts span { display: block; color: var(--sos-muted); font-size: 14px; margin-top: 2px; }
+.sos-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #e8f5e9;
+  color: #1b5e20 !important;
+  font-weight: 800;
+}
+
+.sos-foot { text-align: center; color: var(--sos-muted); font-size: 12px; line-height: 1.5; margin-top: 8px; }
+
+.sos-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #f3f4f7 35%);
+}
+.sos-dock-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 648px;
+  margin: 0 auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: #1b873f;
+  color: #fff !important;
+  font-weight: 800;
+  font-size: 17px;
+  box-shadow: 0 10px 24px rgba(27, 135, 63, 0.35);
+}
+
+.sos-state {
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--sos-muted);
+}
+.sos-state h2 { color: var(--sos-ink); font-size: 22px; }
+.sos-btn { margin-top: 8px; padding: 12px 20px; border-radius: 999px; border: none; background: var(--sos-red); color: #fff; font-weight: 700; }
+.sos-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--sos-line);
+  border-top-color: var(--sos-red);
+  animation: sos-spin 0.8s linear infinite;
+}
+@keyframes sos-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sos-dot.on, .nfc-tap .ring, .nfc-tap-tag, .sos-spinner { animation: none; }
+}

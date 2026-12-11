@@ -2,6 +2,7 @@
 
 import { saveProfile, saveRecord } from './store'
 import { todayISO } from './dates'
+import { defaultEmergency, saveEmergency } from './emergency'
 
 const shift = (days: number) => {
   const d = new Date()
@@ -66,6 +67,31 @@ export async function loadDemoData(): Promise<string> {
   await saveRecord('appointments', { profile_id: grandpa.id, title: 'Cardiología', doctor: 'Dr. Ernesto Molina', place: 'Hospital Rosales', date: shift(6), time: '08:00', notes: 'Revisión del marcapasos.' })
   await saveRecord('appointments', { profile_id: me.id, title: 'Neumología', doctor: null, place: 'Clínica Médica Escalón', date: shift(15), time: '15:00', notes: null })
   await saveRecord('appointments', { profile_id: me.id, title: 'Odontología', doctor: 'Dr. Luis Pérez', place: null, date: shift(-10), time: '09:00', notes: null })
+
+  // Tarjetas de emergencia (NFC). Si la base aún no tiene la columna
+  // (supabase/emergency.sql), se omiten sin romper el resto de la demo.
+  await saveRecord('emergency_contacts', { profile_id: grandpa.id, name: 'Laura Hernández', relationship: 'Hija', phone: '7000-5678' })
+  try {
+    await saveEmergency(me, {
+      ...defaultEmergency(),
+      religion: 'Católica',
+      transfusion: 'accepts',
+      organ_donor: 'yes',
+      insurance: 'ISSS 0123-4567',
+      instructions: 'Tengo asma. Si me falta el aire, uso el inhalador de salbutamol que llevo en el bolso.',
+      show: { medications: true, religion: false, body: true, insurance: true, organ_donor: true, notes: false },
+    })
+    await saveEmergency(grandpa, {
+      ...defaultEmergency(),
+      religion: 'Testigo de Jehová',
+      transfusion: 'refuses',
+      transfusion_notes: 'Acepta sueros y expansores de volumen sin sangre.',
+      instructions: 'Tiene marcapasos en el lado izquierdo del pecho. Es hipertenso y toma losartán cada mañana.',
+      show: { medications: true, religion: true, body: false, insurance: false, organ_donor: false, notes: false },
+    })
+  } catch {
+    // sin columna "emergency" todavía
+  }
 
   return me.id
 }

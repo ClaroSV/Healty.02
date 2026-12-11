@@ -11,12 +11,15 @@ import { VaccinesPage } from './pages/Vaccines'
 import { AppointmentsPage } from './pages/Appointments'
 import { DocumentsPage } from './pages/Documents'
 import { RecordPage } from './pages/Record'
+import { EmergencyPage } from './pages/Emergency'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ProfileProvider>
       <BrowserRouter>
         <Routes>
+          {/* Pública (etiqueta NFC): sin barra ni navegación de la app. */}
+          <Route path="emergencia/:id" element={<EmergencyPage />} />
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="perfil" element={<HealthPage />} />

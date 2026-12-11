@@ -6,6 +6,7 @@ import { ProfileSwitcher } from '../components/Layout'
 import { Icon } from '../components/Icon'
 import { NeedProfile } from '../components/NeedProfile'
 import { ProfileForm } from '../components/ProfileForm'
+import { EmergencyPanel } from '../components/EmergencyPanel'
 import { Avatar, Choices, DeleteButton, Empty, Field, Sheet, orNull } from '../components/ui'
 import { useProfileCtx } from '../lib/profile-context'
 import { deleteRecord, saveRecord, useRecords } from '../lib/store'
@@ -101,6 +102,14 @@ export function HealthPage() {
         )}
       </div>
 
+      {/* Tarjeta de emergencia (NFC) */}
+      <EmergencyPanel
+        profile={active}
+        allergies={allergies.filter((c) => c.status !== 'resolved').length}
+        conditions={others.filter((c) => c.status !== 'resolved').length}
+        contacts={contacts.length}
+      />
+
       {/* Alergias */}
       <section className="section">
         <div className="section-title">
@@ -120,7 +129,7 @@ export function HealthPage() {
       {/* Condiciones */}
       <section className="section">
         <div className="section-title">
-          Padecimientos y antecedentes
+          Padecimientos y enfermedades crónicas
           <button className="btn ghost small" onClick={() => setCondition('disease')}><Icon name="plus" size={15} /> Agregar</button>
         </div>
         {others.length === 0 ? (

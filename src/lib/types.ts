@@ -24,7 +24,74 @@ export interface Profile {
   weight_kg: number | null
   height_cm: number | null
   notes: string | null
+  /** Datos para la tarjeta de emergencia (NFC). null = aún no configurada. */
+  emergency?: EmergencyInfo | null
   created_at: string
+}
+
+// ------------------------------------------------ tarjeta de emergencia
+
+export type TransfusionChoice = 'accepts' | 'refuses' | 'ask'
+
+export const TRANSFUSION_LABEL: Record<TransfusionChoice, string> = {
+  accepts: 'Acepta transfusiones',
+  refuses: 'No acepta transfusiones',
+  ask: 'Consultar a la familia',
+}
+
+export type OrganDonor = 'yes' | 'no'
+
+/** Lo opcional que el usuario decide mostrar al paramédico. */
+export interface EmergencyShow {
+  medications: boolean
+  religion: boolean
+  body: boolean // peso y estatura
+  insurance: boolean
+  organ_donor: boolean
+  notes: boolean // notas del perfil
+}
+
+export const EMERGENCY_SHOW_LABEL: Record<keyof EmergencyShow, string> = {
+  medications: 'Medicamentos que toma',
+  religion: 'Religión',
+  body: 'Peso y estatura',
+  insurance: 'Seguro médico',
+  organ_donor: 'Donante de órganos',
+  notes: 'Notas del perfil',
+}
+
+export interface EmergencyInfo {
+  /** Si está apagada, la página pública no muestra nada. */
+  enabled: boolean
+  religion: string | null
+  transfusion: TransfusionChoice | null
+  transfusion_notes: string | null
+  organ_donor: OrganDonor | null
+  insurance: string | null
+  /** Indicaciones directas para el paramédico. */
+  instructions: string | null
+  show: EmergencyShow
+}
+
+/** Lo que ve el paramédico: ya filtrado según lo que el usuario permitió. */
+export interface EmergencyCard {
+  full_name: string
+  birth_date: string
+  blood_type: string | null
+  weight_kg: number | null
+  height_cm: number | null
+  notes: string | null
+  religion: string | null
+  transfusion: TransfusionChoice | null
+  transfusion_notes: string | null
+  organ_donor: OrganDonor | null
+  insurance: string | null
+  instructions: string | null
+  allergies: { name: string; notes: string | null; importance: Importance }[]
+  conditions: { name: string; kind: ConditionKind; status: ConditionStatus; notes: string | null; importance: Importance }[]
+  /** null si el usuario decidió no mostrarlos. */
+  medications: { name: string; dose: string | null; times_per_day: number; notes: string | null }[] | null
+  contacts: { name: string; relationship: string | null; phone: string }[]
 }
 
 export type ConditionKind = 'allergy' | 'disease' | 'device' | 'procedure' | 'precaution'
